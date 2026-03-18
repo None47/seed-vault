@@ -1,0 +1,187 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #1a4d2e;
+  --primary-mid: #2d6a4f;
+  --primary-light: #d8f3dc;
+  --accent: #c8973a;
+  --accent-pale: #fff8e7;
+  --bg: #f8f6f1;
+  --bg-alt: #edeae3;
+  --ink: #1a1714;
+  --ink-soft: #3d3830;
+  --ink-muted: #6b7280;
+  --danger: #dc2626;
+  --warning: #f59e0b;
+  --success: #16a34a;
+  --border: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --shadow-sm: 0 1px 3px rgba(26, 23, 20, 0.08);
+  --shadow-md: 0 4px 16px rgba(26, 23, 20, 0.1);
+  --shadow-lg: 0 12px 40px rgba(26, 23, 20, 0.12);
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans), sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-serif), serif;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  background: white;
+  border: 1px solid var(--border-strong);
+  border-radius: 0.75rem;
+  padding: 0.8rem 1rem;
+  outline: none;
+  color: var(--ink);
+  transition: all 150ms ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  box-shadow: 0 0 0 2px rgba(26, 77, 46, 0.25);
+  border-color: var(--primary);
+}
+
+.container,
+.container-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.section,
+.section-shell {
+  padding: 96px 0;
+}
+
+.section-alt {
+  padding: 96px 0;
+  background: var(--bg-alt);
+}
+
+.section-label {
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--primary);
+  font-family: var(--font-sans), sans-serif;
+}
+
+.card,
+.card-shell {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: white;
+  box-shadow: var(--shadow-sm);
+}
+
+.grid-mask {
+  background-image: linear-gradient(rgba(26, 77, 46, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(26, 77, 46, 0.06) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+}
+
+.price {
+  font-family: var(--font-serif), serif;
+}
+
+.badge-pending,
+.badge-active,
+.badge-rejected,
+.badge-submitted {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-active {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.badge-rejected {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-submitted {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%231A1714' fill-opacity='0.06'%3E%3Ccircle cx='6' cy='11' r='1'/%3E%3Ccircle cx='37' cy='18' r='1'/%3E%3Ccircle cx='89' cy='10' r='1'/%3E%3Ccircle cx='130' cy='26' r='1'/%3E%3Ccircle cx='22' cy='71' r='1'/%3E%3Ccircle cx='61' cy='82' r='1'/%3E%3Ccircle cx='113' cy='64' r='1'/%3E%3Ccircle cx='149' cy='90' r='1'/%3E%3Ccircle cx='13' cy='134' r='1'/%3E%3Ccircle cx='57' cy='121' r='1'/%3E%3Ccircle cx='104' cy='140' r='1'/%3E%3Ccircle cx='143' cy='149' r='1'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.soft-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.18) transparent;
+}
+
+.soft-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.soft-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}

@@ -1,0 +1,398 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id                 String              @id @default(cuid())
+  name               String
+  email              String              @unique
+  phone              String              @unique
+  passwordHash       String
+  role               Role                @default(BUYER)
+  status             Status              @default(PENDING)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  buyerProfile       BuyerProfile?
+  orders             Order[]
+  documents          KYCDocument[]
+  notifications      Notification[]
+  cart               Cart?
+  creditTransactions CreditTransaction[]
+  addresses          Address[]
+  templates          OrderTemplate[]
+  wishlist           Wishlist?
+  stockAlerts        StockAlert[]
+  orderNotes         OrderNote[]
+  notificationPreference NotificationPreference?
+  broadcasts         BroadcastMessage[]  @relation("BroadcastSender")
+}
+
+enum Role {
+  ADMIN
+  BUYER
+}
+
+enum Status {
+  PENDING
+  SUBMITTED
+  ACTIVE
+  REJECTED
+  SUSPENDED
+}
+
+model BuyerProfile {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  businessName  String
+  ownerName     String
+  gstin         String
+  pan           String
+  businessType  String
+  address       String
+  city          String
+  state         String
+  pincode       String
+  creditLimit   Float     @default(0)
+  creditUsed    Float     @default(0)
+  approvedAt    DateTime?
+  kycNotes      String?
+  whatsappEnabled Boolean @default(true)
+  emailEnabled   Boolean @default(true)
+}
+
+model KYCDocument {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  docType    String
+  fileUrl    String
+  fileName   String
+  status     String   @default("PENDING")
+  uploadedAt DateTime @default(now())
+  reviewedAt DateTime?
+}
+
+model Product {
+  id             String      @id @default(cuid())
+  name           String
+  description    String
+  category       String
+  variety        String
+  hsnCode        String
+  gstRate        Float
+  mrp            Float
+  pricePerUnit   Float
+  unit           String
+  minOrderQty    Float
+  stockQty       Float
+  lowStockAlert  Float       @default(100)
+  restockDate    DateTime?
+  images         String[]
+  certifications String[]
+  isActive       Boolean     @default(true)
+  isFeatured     Boolean     @default(false)
+  bulkPricing    Json?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  orderItems     OrderItem[]
+  cartItems      CartItem[]
+  templateItems  OrderTemplateItem[]
+  variants       ProductVariant[]
+  stockAlerts    StockAlert[]
+  certificates   ProductCertificate[]
+  availableFrom  DateTime?
+  availableUntil DateTime?
+  preOrder       Boolean     @default(false)
+}
+
+model Order {
+  id                String        @id @default(cuid())
+  orderNumber       String        @unique
+  buyerId           String
+  buyer             User          @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  items             OrderItem[]
+  status            OrderStatus   @default(PENDING)
+  paymentStatus     PaymentStatus @default(PENDING)
+  paymentMethod     String?
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  subtotal          Float
+  gstAmount         Float
+  deliveryCharge    Float         @default(0)
+  discount          Float         @default(0)
+  total             Float
+  deliveryAddress   String
+  deliveryCity      String
+  deliveryState     String
+  deliveryPincode   String
+  expectedDelivery  DateTime?
+  deliveredAt       DateTime?
+  trackingNumber    String?
+  logisticsPartner  String?
+  invoiceUrl        String?
+  invoiceNumber     String?
+  notes             String?
+  creditUsed        Boolean       @default(false)
+  reorderedFrom     String?
+  eWayBillNumber    String?
+  eWayBillGenerated Boolean       @default(false)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  orderNotes        OrderNote[]
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  DISPATCHED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model OrderItem {
+  id           String  @id @default(cuid())
+  orderId      String
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product @relation(fields: [productId], references: [id])
+  productName  String
+  variety      String
+  hsnCode      String
+  qty          Float
+  unit         String
+  pricePerUnit Float
+  gstRate      Float
+  subtotal     Float
+  gstAmount    Float
+  total        Float
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  buyerId   String     @unique
+  buyer     User       @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id           String  @id @default(cuid())
+  cartId       String
+  cart         Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product @relation(fields: [productId], references: [id])
+  qty          Float
+  pricePerUnit Float
+}
+
+model CreditTransaction {
+  id        String       @id @default(cuid())
+  buyerId   String
+  buyer     User         @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  orderId   String?
+  type      CreditType
+  amount    Float
+  dueDate   DateTime?
+  paidAt    DateTime?
+  status    CreditStatus @default(PENDING)
+  notes     String?
+  createdAt DateTime     @default(now())
+}
+
+enum CreditType {
+  ORDER_CHARGED
+  PAYMENT_RECEIVED
+  LIMIT_INCREASED
+  LIMIT_DECREASED
+  ADJUSTMENT
+}
+
+enum CreditStatus {
+  PENDING
+  DUE
+  OVERDUE
+  PAID
+  WAIVED
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Address {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label       String
+  fullAddress String
+  city        String
+  state       String
+  pincode     String
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model ProductVariant {
+  id           String   @id @default(cuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  packSize     Float
+  packUnit     String
+  pricePerPack Float
+  stock        Float
+  sku          String   @unique
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model ProductCertificate {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name       String
+  fileUrl    String
+  fileName   String
+  createdAt  DateTime @default(now())
+}
+
+model OrderTemplate {
+  id        String              @id @default(cuid())
+  buyerId   String
+  buyer     User                @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  name      String
+  items     OrderTemplateItem[]
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+}
+
+model OrderTemplateItem {
+  id         String        @id @default(cuid())
+  templateId String
+  template   OrderTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product       @relation(fields: [productId], references: [id])
+  qty        Float
+}
+
+model Wishlist {
+  id         String   @id @default(cuid())
+  buyerId    String   @unique
+  buyer      User     @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  productIds String[]
+  updatedAt  DateTime @updatedAt
+}
+
+model StockAlert {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  notified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model OrderNote {
+  id        String   @id @default(cuid())
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message    String
+  isAdmin    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model InvoiceSettings {
+  id             String  @id @default(cuid())
+  logoUrl        String?
+  stampUrl       String?
+  headerColor    String  @default("#1A4D2E")
+  footerText     String?
+  bankDetails    String?
+  termsText      String?
+  nextOrderSeq   Int     @default(1)
+  nextInvoiceSeq Int     @default(1)
+}
+
+model PlatformSettings {
+  id                    String  @id @default(cuid())
+  businessName          String?
+  address               String?
+  gstin                 String?
+  pan                   String?
+  phone                 String?
+  email                 String?
+  website               String?
+  logoUrl               String?
+  baseDeliveryCharge    Float   @default(0)
+  freeDeliveryAbove     Float   @default(50000)
+  sameStateDays         Int     @default(2)
+  adjacentStateDays     Int     @default(4)
+  panIndiaDays          Int     @default(7)
+  blockedPincodes       String[]
+  defaultNetDays        Int     @default(30)
+  gracePeriodDays       Int     @default(7)
+  maxCreditLimit        Float   @default(500000)
+  paymentRazorpay       Boolean @default(true)
+  paymentCredit         Boolean @default(true)
+  paymentNeft           Boolean @default(true)
+  notifyWhatsappOrders  Boolean @default(true)
+  notifyWhatsappCredit  Boolean @default(true)
+  notifyEmailOrders     Boolean @default(true)
+  notifyEmailCredit     Boolean @default(true)
+  adminPhone            String?
+  invoiceHeaderColor    String  @default("#1A4D2E")
+  invoiceFooterText     String?
+  invoiceTermsText      String?
+  gstDefaultRate        Float   @default(5)
+  gstSuggestionsEnabled Boolean @default(true)
+  updatedAt             DateTime @updatedAt
+}
+
+model NotificationPreference {
+  id                 String  @id @default(cuid())
+  userId             String  @unique
+  user               User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  whatsappEnabled    Boolean @default(true)
+  emailEnabled       Boolean @default(true)
+  orderUpdates       Boolean @default(true)
+  paymentReminders   Boolean @default(true)
+  newProductAlerts   Boolean @default(true)
+  updatedAt          DateTime @updatedAt
+}
+
+model BroadcastMessage {
+  id             String   @id @default(cuid())
+  senderId       String
+  sender         User     @relation("BroadcastSender", fields: [senderId], references: [id], onDelete: Cascade)
+  message        String
+  recipientCount Int
+  deliveredCount Int      @default(0)
+  status         String   @default("SENT")
+  scheduledFor   DateTime?
+  createdAt      DateTime @default(now())
+}

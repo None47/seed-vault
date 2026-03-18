@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#F8F6F1"/>
+  <circle cx="920" cy="140" r="180" fill="#D8F3DC"/>
+  <circle cx="160" cy="520" r="220" fill="#FFF8E7"/>
+  <rect x="86" y="86" width="120" height="120" rx="28" fill="#1A4D2E"/>
+  <text x="146" y="164" text-anchor="middle" font-family="Georgia, serif" font-size="56" fill="#FFF8E7">SV</text>
+  <text x="86" y="308" font-family="Georgia, serif" font-size="78" fill="#1A1714">SeedVault</text>
+  <text x="86" y="392" font-family="Arial, sans-serif" font-size="34" fill="#3D3830">India's trusted B2B seed procurement platform</text>
+  <text x="86" y="448" font-family="Arial, sans-serif" font-size="28" fill="#6B7280">ISC-certified bulk seeds · KYC buyers · GST invoices</text>
+  <rect x="86" y="492" width="420" height="56" rx="28" fill="#1A4D2E"/>
+  <text x="296" y="528" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" fill="#FFFFFF">Serving distributors across 14 states</text>
+</svg>
